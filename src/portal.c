@@ -142,9 +142,9 @@ static void http_server_task(void *p1, void *p2, void *p3) {
         if (strncmp(buf, "POST /save", 10) == 0) {
             char raw_ssid[32]={0}, raw_pass[64]={0}, raw_mac[64]={0}, raw_ip[32]={0};
             extract_field(body_start, "s", raw_ssid, sizeof(raw_ssid));
-            extract_field(body_start, "p", raw_pass, sizeof(raw_pass));
-            extract_field(body_start, "i", raw_ip,   sizeof(raw_ip));
-            extract_field(body_start, "m", raw_mac,  sizeof(raw_mac));
+            extract_field(body_start, "&p", raw_pass, sizeof(raw_pass));
+            extract_field(body_start, "&i", raw_ip,   sizeof(raw_ip));
+            extract_field(body_start, "&m", raw_mac,  sizeof(raw_mac));
 
             char ssid[32]={0}, pass[64]={0}, mac[18]={0}, pc_ip[INET_ADDRSTRLEN]={0};
             url_decode(ssid,  raw_ssid, sizeof(ssid));

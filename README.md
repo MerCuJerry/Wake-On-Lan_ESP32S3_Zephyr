@@ -1,20 +1,6 @@
-# Wake On LAN — ESP32 DevKitC/Supermini (Zephyr RTOS)
+# Wake On LAN — ESP32S3 DevKitC/Supermini (Zephyr RTOS)
 
-A Zephyr RTOS application for the ESP32 DevKitC / Supermini that sends Wake-on-LAN magic packets to wake a target PC on the local network, featuring a 1.54" ST7789V TFT display with a custom dark-themed LVGL interface showing real-time connection status and target PC state.
-
----
-
-## Display previews
-
-| Splash screen | Connecting | Connected — ON |
-|:---:|:---:|:---:|
-| ![Splash](assets/screens/01_splash_screen.jpg) | ![Connecting](assets/screens/02_station_connecting.jpg) | ![Connected ON](assets/screens/03_station_connected_on.jpg) |
-
-| Connected — OFF | WoL Sent | Factory Reset | AP Mode |
-|:---:|:---:|:---:|:---:|
-| ![Connected OFF](assets/screens/04_station_connected_off.jpg) | ![WoL Sent](assets/screens/05_station_wol_sent.jpg) | ![Factory Reset](assets/screens/06_station_factory_reset.jpg) | ![AP Mode](assets/screens/07_ap_mode.jpg) |
-
----
+A Zephyr RTOS application for the ESP32 DevKitC / Supermini that sends Wake-on-LAN magic packets to wake a target PC on the local network.
 
 ## Features
 
@@ -24,13 +10,9 @@ A Zephyr RTOS application for the ESP32 DevKitC / Supermini that sends Wake-on-L
 - **Persistent configuration** — credentials and target settings stored in NVS flash (3 sectors at `0x3F0000`, 64 KB partition); survives reboots and power cycles
 - **ICMP ping monitor** — once connected, periodically pings the target PC with up to 3 sequential attempts (1 s apart) before declaring offline; reschedules every 60 s and updates the display with ON/OFF state in real-time
 - **Auto-reconnect** — on Wi-Fi disconnection the device automatically resets IP state, stops DHCP, and retries connection after a 3 s delay
-- **TFT display** — 240×240 ST7789V driven over SPI3 (MIPI DBI 4-wire) via LVGL; features a custom "Midnight Ultra" dark theme with card-based layout, animated spinner, dot-pulse connecting animation, color-coded status (green = connected/ON, red = OFF), and gold flash bar for WoL/factory-reset events
-- **PWM backlight** — display backlight brightness controlled via LEDC PWM (GPIO 15), defaulting to 20%; adjustable programmatically through `set_backlight_brightness()`
-- **Splash screen** — on boot, displays "Zephyr RTOS" and "WOL by Sergio.I" for 3 seconds before transitioning to the main UI
 - **Hardware watchdog** — MWDT1 armed with an 8 s timeout, fed every 4 s from a dedicated high-priority thread; resets the SoC on any software hang
 - **LED notification** — blue LED (GPIO 2) blinks on events: 2 blinks (500 ms ON, 200 ms OFF) for WoL sent, 1 blink (500 ms ON) for ping state change
 - **Boot button** — short press (< 1 s) sends a magic packet immediately; long press (≥ 1 s) while not yet connected triggers a factory reset: erases NVS, shows a red "Factory Reset" bar on the display for 2 s, turns off the backlight, and reboots into portal mode
-- **Stack overflow protection** — stack sentinel enabled on all threads for early detection of overflows
 
 ---
 
@@ -38,49 +20,13 @@ A Zephyr RTOS application for the ESP32 DevKitC / Supermini that sends Wake-on-L
 
 | Component | Details |
 |---|---|
-| Board | ESP32 DevKitC / Supermini |
-| Display | 1.54" TFT ST7789V, 240×240, SPI |
+| Board | ESP32S3 |
 | Button | BOOT button (GPIO 0, active-low with internal pull-up) |
 | LED | Blue LED (GPIO 2, active-high) |
-| Backlight | PWM via LEDC channel 0 (GPIO 15) |
-
-### Display wiring (SPI3 / VSPI)
-
-| Display pin | ESP32 GPIO | Function |
-|---|---|---|
-| MOSI | GPIO 23 | SPI data out |
-| SCLK | GPIO 18 | SPI clock |
-| CS | GPIO 5 | SPI chip select (hardware) |
-| DC | GPIO 21 | Data/Command select |
-| RST | GPIO 17 | Display reset (active-low) |
-| BL | GPIO 15 | Backlight (PWM controlled) |
-| VCC | 3.3 V | Power supply |
-
----
 
 ## Captive Portal
 
 On first boot (or after factory reset) the device starts in AP mode. Connect to `WOL_ESP` (open network) and open `192.168.4.1` in a browser. The captive portal includes a complete network stack: a DHCP server that assigns IP addresses to clients, a DNS server that redirects all domain queries to the portal, and an HTTP server that serves the configuration form.
-
-### Configuration form
-
-![Portal config form](assets/portal_form.png)
-
-Fill in SSID, password (with show/hide toggle), target PC IP, and MAC address, then press **SAVE**.
-
-### Validation
-
-![Portal validation error](assets/portal_validation.png)
-
-If any field is missing or the IP/MAC format is invalid, an inline error banner is shown without reloading the page. IP addresses are validated via `inet_pton()` and MAC addresses must match the `AA:BB:CC:DD:EE:FF` format.
-
-### Saved
-
-![Portal saved screen](assets/portal_saved.png)
-
-On success the page shows **✓ SAVED!** with a "Rebooting..." message. The credentials are written to NVS flash, and the device reboots into station mode after approximately 1 second.
-
----
 
 ## Serial output
 
@@ -227,15 +173,13 @@ west flash --runner esptool -- --erase-all
 
 ```
 Wake_On_Lan/
-├── CMakeLists.txt                         ← cmake config, auto-globs src/ and src/fonts/
-├── prj.conf                               ← Zephyr Kconfig: Wi-Fi, LVGL, SPI, NVS, WDT, PWM
+├── CMakeLists.txt                         ← cmake config, auto-globs src/ 
+├── prj.conf                               ← Zephyr Kconfig: Wi-Fi, SPI, NVS, WDT, PWM
 ├── boards/
-│   └── esp32_devkitc_procpu.overlay       ← DTS overlay: ST7789V SPI3, pinctrl, LEDC PWM,
-│                                             NVS partition, button & LED nodes
-├── assets/                                ← screenshots and GIFs for this README
+│   └── esp32se_devkitc_procpu.overlay       ← NVS partition, button & LED nodes 
+├── assets/                               
 ├── inc/
 │   ├── shared.h        ← inter-thread shared state struct (volatile fields + compiler barrier)
-│   ├── display.h       ← display thread API (backlight control)
 │   ├── wifi.h          ← Wi-Fi connect, WoL trigger, ping
 │   ├── portal.h        ← captive portal (AP + DHCP + DNS + HTTP)
 │   ├── portal_html.h   ← embedded HTML/CSS for the configuration page
@@ -244,7 +188,6 @@ Wake_On_Lan/
 │   └── notify.h        ← LED notification event types and API
 └── src/
     ├── main.c          ← init sequence: WDT → notify → button → NVS → display → wifi/portal
-    ├── display.c       ← LVGL thread: splash screen → AP or station UI, 30 ms render loop
     ├── wifi.c          ← Wi-Fi STA connect, DHCP, WoL (UDP broadcast), ICMP ping, auto-reconnect
     ├── portal.c        ← AP mode: DHCP server, DNS redirector, HTTP config server with validation
     ├── storage.c       ← NVS flash storage: 3 sectors, 4 keys (SSID, password, MAC, IP)

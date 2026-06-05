@@ -20,7 +20,6 @@
 #include <string.h>
 
 #include "shared.h"
-#include "display.h"
 #include "storage.h"
 #include "wifi.h"
 #include "button.h"
@@ -73,7 +72,7 @@ static void watchdog_init(void)
 
 int main(void)
 {
-    printk("\n=== Wake On LAN — ESP32 ===\n");
+    printk("\n=== Wake On LAN — ESP32S3 ===\n");
 
     memset(&g_shared, 0, sizeof(g_shared));
 

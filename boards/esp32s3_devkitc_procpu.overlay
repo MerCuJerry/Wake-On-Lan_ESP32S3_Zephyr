@@ -1,0 +1,58 @@
+/*
+ * ESP32-S3 overlay
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <dt-bindings/pinctrl/esp32s3-pinctrl.h>   /* 改为 esp32s3 的 pinctrl */
+
+/ {
+	aliases {
+		sw0 = &user_button;
+		led0 = &blue_led;
+	};
+
+	chosen {
+		zephyr,flash-controller = &flash;
+	};
+
+
+	leds {
+		compatible = "gpio-leds";
+
+		blue_led: led_0 {
+			gpios = <&gpio0 44 GPIO_ACTIVE_HIGH>;
+			label = "Blue LED";
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		user_button: button_0 {
+			gpios = <&gpio0 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "Boot Button";
+		};
+	};
+
+};
+
+/* 保留基本的 GPIO 控制器 */
+&gpio0 { status = "okay"; };
+&gpio1 { status = "okay"; };
+
+/* 看门狗保留 */
+&wdt1  { status = "okay"; };
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		nvs_storage: partition@3f0000 {
+			label = "nvs_storage";
+			reg = <0x3f0000 0x00010000>;
+		};
+	};
+};
