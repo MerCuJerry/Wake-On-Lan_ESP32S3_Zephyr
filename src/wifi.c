@@ -100,7 +100,7 @@ void trigger_wol(void)
 }
 
 /* --- PING --- */
-static int ping_handler(struct net_icmp_ctx *ctx, struct net_pkt *pkt,
+static enum net_verdict ping_handler(struct net_icmp_ctx *ctx, struct net_pkt *pkt,
                         struct net_icmp_ip_hdr *ip_hdr,
                         struct net_icmp_hdr *icmp_hdr, void *user_data)
 {

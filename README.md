@@ -265,4 +265,4 @@ The overlay (`boards/esp32_devkitc_procpu.overlay`) configures:
 
 ## Zephyr version
 
-Tested with **Zephyr 4.3.0** and **zephyr-sdk-0.17.3**.
+Tested with **Zephyr 4.4.0** and **zephyr-sdk-1.0.1**.

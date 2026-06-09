@@ -16,6 +16,16 @@
 		zephyr,flash-controller = &flash;
 	};
 
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			compatible = "espressif,xtensa-lx7";
+			reg = <0>;
+			clock-frequency = <160000000>;
+		};
+	};
 
 	leds {
 		compatible = "gpio-leds";
@@ -37,11 +47,7 @@
 
 };
 
-/* 保留基本的 GPIO 控制器 */
 &gpio0 { status = "okay"; };
-&gpio1 { status = "okay"; };
-
-/* 看门狗保留 */
 &wdt1  { status = "okay"; };
 
 &flash0 {

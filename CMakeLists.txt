@@ -9,4 +9,6 @@ FILE(GLOB app_sources src/*.c)
 
 target_sources(app PRIVATE ${app_sources})
 
+target_compile_options(app PRIVATE -Wall -Wextra -O2 -Wno-unused-parameter)
+
 zephyr_include_directories(inc)
